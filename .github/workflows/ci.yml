@@ -63,7 +63,7 @@ jobs:
       - uses: aws-actions/configure-aws-credentials@v5
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
-          aws-region: ca-central-1
+          aws-region: ${{ vars.AWS_REGION }}
       - uses: aws-actions/amazon-ecr-login@v2
       - name: Build and push
         # Lambda can't read the extra build records Docker adds by default.
@@ -73,10 +73,5 @@ jobs:
           docker push "$IMAGE:latest"
       - name: Switch Lambda to the new image
         run: |
-          if ! aws lambda get-function --function-name senergy >/dev/null 2>/tmp/error; then
-            grep -q ResourceNotFoundException /tmp/error || { cat /tmp/error; exit 1; }
-            echo "Image pushed. Run infra/setup.sh again to create the function."
-            exit 0
-          fi
           aws lambda update-function-code --function-name senergy --image-uri "$IMAGE:$GITHUB_SHA" >/dev/null
           aws lambda wait function-updated-v2 --function-name senergy
