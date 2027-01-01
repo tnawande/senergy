@@ -1,0 +1,165 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Senergy. One container on Lambda behind a public URL.
+
+Parameters:
+  GitHubSubject:
+    Type: String
+    Description: Which repository and branch may deploy. setup.sh works this out.
+  AlertEmail:
+    Type: String
+  ImageReady:
+    Type: String
+    AllowedValues: ["true", "false"]
+    Default: "false"
+    Description: Lambda can't be created until an image has been pushed.
+  DatabaseUrl:
+    Type: String
+    NoEcho: true
+    Default: ""
+
+Conditions:
+  HasImage: !Equals [!Ref ImageReady, "true"]
+
+Resources:
+  Images:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: senergy
+      EmptyOnDelete: true
+      LifecyclePolicy:
+        LifecyclePolicyText: >
+          {"rules": [{"rulePriority": 1, "description": "Keep the last 3 images",
+          "selection": {"tagStatus": "any", "countType": "imageCountMoreThan", "countNumber": 3},
+          "action": {"type": "expire"}}]}
+
+  # Lets GitHub Actions log in to AWS without a stored password.
+  GitHubLogin:
+    Type: AWS::IAM::OIDCProvider
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+
+  # All GitHub can do here is push an image and point the function at it.
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: senergy-deploy
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Federated: !Ref GitHubLogin }
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Ref GitHubSubject
+      Policies:
+        - PolicyName: deploy
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: ecr:GetAuthorizationToken
+                Resource: "*"
+              - Effect: Allow
+                Action:
+                  - ecr:BatchCheckLayerAvailability
+                  - ecr:BatchGetImage
+                  - ecr:CompleteLayerUpload
+                  - ecr:GetDownloadUrlForLayer
+                  - ecr:InitiateLayerUpload
+                  - ecr:PutImage
+                  - ecr:UploadLayerPart
+                Resource: !GetAtt Images.Arn
+              - Effect: Allow
+                Action:
+                  - lambda:GetFunction
+                  - lambda:GetFunctionConfiguration
+                  - lambda:UpdateFunctionCode
+                Resource: !Sub arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:senergy
+
+  ServerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+
+  Logs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/senergy
+      RetentionInDays: 14
+
+  Server:
+    Type: AWS::Lambda::Function
+    Condition: HasImage
+    DependsOn: Logs
+    Properties:
+      FunctionName: senergy
+      PackageType: Image
+      Code:
+        ImageUri: !Sub ${Images.RepositoryUri}:latest
+      Role: !GetAtt ServerRole.Arn
+      MemorySize: 1024
+      Timeout: 20
+      Environment:
+        Variables:
+          DATABASE_URL: !Ref DatabaseUrl
+
+  Url:
+    Type: AWS::Lambda::Url
+    Condition: HasImage
+    Properties:
+      TargetFunctionArn: !Ref Server
+      AuthType: NONE
+
+  # New function URLs need both of these permissions to be public.
+  PublicUrl:
+    Type: AWS::Lambda::Permission
+    Condition: HasImage
+    Properties:
+      FunctionName: !Ref Server
+      Action: lambda:InvokeFunctionUrl
+      Principal: "*"
+      FunctionUrlAuthType: NONE
+  PublicInvoke:
+    Type: AWS::Lambda::Permission
+    Condition: HasImage
+    Properties:
+      FunctionName: !Ref Server
+      Action: lambda:InvokeFunction
+      Principal: "*"
+      InvokedViaFunctionUrl: true
+
+  # Emails you. It does not stop anything by itself.
+  Budget:
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget:
+        BudgetName: senergy
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit: { Amount: 2, Unit: USD }
+      NotificationsWithSubscribers:
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            Threshold: 50
+          Subscribers:
+            - { SubscriptionType: EMAIL, Address: !Ref AlertEmail }
+
+Outputs:
+  DeployRoleArn:
+    Value: !GetAtt DeployRole.Arn
+  EcrRepo:
+    Value: !GetAtt Images.RepositoryUri
+  SiteUrl:
+    Condition: HasImage
+    Value: !GetAtt Url.FunctionUrl

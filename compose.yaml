@@ -1,0 +1,22 @@
+# docker compose up --build, then open http://localhost:8080
+services:
+  app:
+    build: .
+    ports: ["8080:8080"]
+    environment:
+      DATABASE_URL: postgresql://senergy:senergy@db:5432/senergy
+    depends_on:
+      db: { condition: service_healthy }
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: senergy
+      POSTGRES_PASSWORD: senergy
+      POSTGRES_DB: senergy
+    volumes: ["data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "senergy"]
+      interval: 2s
+      retries: 20
+volumes:
+  data:

@@ -1,0 +1,41 @@
+id,name,category,kind,area,address,noise,crowd,active,price,adults_only
+princess-original,Original Princess Cinema,Cinema,activity,Uptown,6 Princess St W,3,4,1,1,false
+princess-twin,Princess Twin Cinemas,Cinema,activity,Uptown,46 King St N,3,4,1,1,false
+galaxy-cinemas,Galaxy Cinemas Waterloo,Cinema,activity,Conestoga,550 King St N,4,6,1,2,false
+apollo-cinema,Apollo Cinema,Cinema,activity,Kitchener,141 Ontario St N,3,4,1,1,false
+seven-shores,Seven Shores Community Cafe,Cafe,food,Uptown,10 Regina St N,3,4,1,1,false
+pilot-coffee,Pilot Coffee Roasters,Cafe,food,Uptown,15 King St S,3,4,0,1,false
+princess-cafe,Princess Cafe,Cafe,food,Uptown,Princess St W,3,4,0,1,false
+noon-moment,Noon Moment,Bubble tea,food,University,,5,6,1,1,false
+pair-a-dice,Pair A Dice Cafe,Board games,activity,University,258 King St N,5,5,4,1,false
+round-table,The Round Table,Board games,activity,University,280 Lester St,6,5,4,2,false
+pin-up,Pin Up Arcade Bar,Arcade bar,activity,University,247 King St N,7,6,6,1,true
+uniclaw,UniClaw,Claw machines,activity,University,140 University Ave W,5,5,5,1,false
+vr-escapism,VR Escapism,VR arcade,activity,University,King St N,5,3,7,2,false
+kw-escape,KW Escape,Escape room,activity,Kitchener,259 Gage Ave,4,1,6,2,false
+adventure-rooms,Adventure Rooms,Escape room,activity,Kitchener,283 Duke St W,4,1,6,2,false
+kingpin,Kingpin Bowlounge,Bowling,activity,Kitchener,Bingemans,8,7,7,2,false
+amf-frederick,AMF Frederick,Bowling,activity,Kitchener,385 Frederick St,7,6,7,2,false
+grand-river-rocks,Grand River Rocks,Climbing,activity,University,80 Lodge St,5,5,10,2,false
+bad-axe,Bad Axe Throwing,Axe throwing,activity,University,Waterloo,7,4,8,3,false
+retro-rollers,Retro Rollers,Roller skating,activity,Kitchener,Kitchener,8,7,9,1,false
+revive,Revive Karaoke Bar,Karaoke,activity,Uptown,90 King St N,9,6,6,2,true
+mccabes,McCabe's Irish Pub,Pub,food,Uptown,44 King St S,6,6,1,2,false
+beertown,Beertown Public House,Restaurant,food,Uptown,75 King St S,6,7,1,3,false
+piper-arms,Piper Arms Pub,Pub,food,Uptown,King St S,6,6,1,2,false
+ethels,Ethel's Lounge,Lounge,food,Uptown,114 King St N,6,6,1,2,true
+mollys,Molly Bloom's Irish Pub,Pub,food,University,170 University Ave W,7,7,2,1,false
+mortys,Morty's Pub,Pub,food,University,272 King St N,6,6,1,2,false
+pub-on-king,The Pub on King,Bar,food,Uptown,77 King St N,8,8,4,2,true
+phils,Phil's Grandson's Place,Nightclub,activity,University,King St N,10,10,8,1,true
+crown,Crown Bar & Social,Nightclub,activity,Uptown,King St N,9,9,7,2,true
+room-47,Room 47,Nightclub,activity,Uptown,47 King St N,9,9,7,2,true
+clay-glass,Canadian Clay and Glass Gallery,Gallery,activity,Uptown,25 Caroline St N,1,2,3,0,false
+earth-museum,Earth Sciences Museum,Museum,activity,University,200 University Ave W,2,2,3,0,false
+themuseum,TheMuseum,Museum,activity,Kitchener,10 King St W,5,5,5,2,false
+waterloo-park,Waterloo Park,Park,outside,Uptown,Uptown Waterloo,2,4,5,0,false
+victoria-park,Victoria Park,Park,outside,Kitchener,Kitchener,2,4,5,0,false
+laurel-creek,Laurel Creek Conservation Area,Outdoors,outside,West side,625 Westmount Rd N,1,2,7,1,false
+mclennan-park,McLennan Park,Park,outside,Kitchener,Kitchener,3,4,8,0,false
+wpl-main,Waterloo Public Library,Library,activity,Uptown,35 Albert St,1,3,0,0,false
+st-jacobs-market,St. Jacobs Farmers' Market,Market,outside,St. Jacobs,,7,9,5,1,false
